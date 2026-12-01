@@ -49,15 +49,15 @@ public class PlayerEventListener implements Listener {
 
         // Insert initial entry with null exit time, then apply any exit that arrived before insert finished
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
-            plugin.getDatabaseManager().insertEntry(uuid, session.joinTime, null, ip, ign, srvid);
+            boolean inserted = plugin.getDatabaseManager().insertEntry(uuid, session.joinTime, null, ip, ign, srvid);
 
             Timestamp deferredExit;
             synchronized (session) {
-                session.insertCompleted = true;
+                session.insertCompleted = inserted;
                 deferredExit = session.pendingExitTime;
             }
 
-            if (deferredExit != null) {
+            if (inserted && deferredExit != null) {
                 plugin.getDatabaseManager().updateExitTime(uuid, session.joinTime, deferredExit);
             }
         });

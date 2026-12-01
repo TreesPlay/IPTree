@@ -166,10 +166,19 @@ public class CommandManager implements TabExecutor {
                 handleDbCreate(sender);
                 break;
             case "stats":
-                sender.sendMessage(ChatColor.GREEN + "--- IPTree Database Stats ---");
-                sender.sendMessage(ChatColor.GOLD + "Entries: " + ChatColor.YELLOW + plugin.getDatabaseManager().getEntryCount());
-                sender.sendMessage(ChatColor.GOLD + "Unique IPs: " + ChatColor.YELLOW + plugin.getDatabaseManager().getUniqueIPCount());
-                sender.sendMessage(ChatColor.GOLD + "Unique Accounts: " + ChatColor.YELLOW + plugin.getDatabaseManager().getUniqueAccountCount());
+                plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+                    if (plugin.getDatabaseManager().getConnection() == null) {
+                        sender.sendMessage(ChatColor.RED + "Database connection is currently unavailable.");
+                        return;
+                    }
+                    int entries = plugin.getDatabaseManager().getEntryCount();
+                    int uniqueIps = plugin.getDatabaseManager().getUniqueIPCount();
+                    int uniqueAccounts = plugin.getDatabaseManager().getUniqueAccountCount();
+                    sender.sendMessage(ChatColor.GREEN + "--- IPTree Database Stats ---");
+                    sender.sendMessage(ChatColor.GOLD + "Entries: " + ChatColor.YELLOW + entries);
+                    sender.sendMessage(ChatColor.GOLD + "Unique IPs: " + ChatColor.YELLOW + uniqueIps);
+                    sender.sendMessage(ChatColor.GOLD + "Unique Accounts: " + ChatColor.YELLOW + uniqueAccounts);
+                });
                 break;
             case "conflicts":
                 sender.sendMessage(ChatColor.GREEN + "--- IPTree Conflicts ---");
